@@ -1,12 +1,448 @@
 <!doctype html>
 <html lang="it">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PartitaChiara</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PartitaChiara - Gestionale fiscale</title>
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/App.jsx"></script>
+    <section class="login-screen" id="loginScreen">
+      <div class="login-panel">
+        <div class="brand">
+          <span class="brand-mark">PC</span>
+          <div>
+            <strong>PartitaChiara</strong>
+            <span>Accesso demo</span>
+          </div>
+        </div>
+        <h1>Accedi al gestionale</h1>
+        <p>Usa una email per creare o riaprire uno spazio dati separato su questo browser.</p>
+        <label>Email <input id="loginEmail" type="email" placeholder="nome@azienda.it"></label>
+        <label>Nome / azienda <input id="loginName" placeholder="La tua azienda"></label>
+        <button class="primary" id="loginButton" type="button">Entra</button>
+        <p class="note">Demo locale: non e un login sicuro. Per utenti reali servono backend, database e autenticazione.</p>
+      </div>
+    </section>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigazione principale">
+        <div class="brand">
+          <span class="brand-mark">PC</span>
+          <div>
+            <strong>PartitaChiara</strong>
+            <span>Fiscalita semplice</span>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-view="dashboard" type="button">Dashboard</button>
+          <button class="nav-item" data-view="invoices" type="button">Fatture</button>
+          <button class="nav-item" data-view="expenses" type="button">Spese</button>
+          <button class="nav-item" data-view="reports" type="button">Report</button>
+          <button class="nav-item" data-view="declaration" type="button">Dichiarazione</button>
+          <button class="nav-item" data-view="notifications" type="button">Comunicazioni</button>
+          <button class="nav-item" data-view="clients" type="button">Clienti</button>
+          <button class="nav-item" data-view="taxes" type="button">Tasse</button>
+          <button class="nav-item" data-view="documents" type="button">Documenti</button>
+          <button class="nav-item" data-view="profile" type="button">Profilo</button>
+        </nav>
+        <div class="advisor">
+          <span>Commercialista</span>
+          <strong>Risposta entro oggi</strong>
+          <button type="button">Apri chat</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="profileSummary">Regime forfettario - Codice ATECO 62.01.00</p>
+            <h1 id="pageGreeting">Buon lavoro</h1>
+          </div>
+          <div class="top-actions">
+            <button class="secondary" id="userBadge" type="button">Utente demo</button>
+            <button class="secondary" id="logoutButton" type="button">Esci</button>
+            <button class="secondary" type="button">Carica documento</button>
+            <button class="primary" id="newInvoiceBtn" type="button">Nuova fattura</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboard">
+          <div class="metrics">
+            <article class="metric">
+              <span>Incassato 2026</span>
+              <strong id="yearRevenue">€0</strong>
+              <small>+18% rispetto al 2025</small>
+            </article>
+            <article class="metric">
+              <span>Tasse stimate</span>
+              <strong id="estimatedTax">€0</strong>
+              <small>IRPEF sostitutiva + INPS</small>
+            </article>
+            <article class="metric">
+              <span>Da accantonare</span>
+              <strong id="reserveAmount">€0</strong>
+              <small>Consiglio prudenziale</small>
+            </article>
+            <article class="metric">
+              <span>Fatture aperte</span>
+              <strong id="openInvoices">0</strong>
+              <small>Da monitorare</small>
+            </article>
+            <article class="metric">
+              <span>Spese caricate</span>
+              <strong id="expenseTotal">€0</strong>
+              <small>Documenti e costi</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <section class="panel wide">
+              <div class="panel-head">
+                <h2>Flusso mensile</h2>
+                <span>Incassi e accantonamento</span>
+              </div>
+              <div class="chart" id="cashflowChart" aria-label="Grafico flusso mensile"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Prossime scadenze</h2>
+                <span>Italia 2026</span>
+              </div>
+              <div class="timeline">
+                <div>
+                  <time>30 giu</time>
+                  <strong>Saldo e primo acconto</strong>
+                  <span>Imposte sui redditi</span>
+                </div>
+                <div>
+                  <time>20 ago</time>
+                  <strong>Contributi INPS</strong>
+                  <span>Gestione separata</span>
+                </div>
+                <div>
+                  <time>30 nov</time>
+                  <strong>Secondo acconto</strong>
+                  <span>Imposte e contributi</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="expenses">
+          <section class="panel full">
+            <div class="panel-head row">
+              <div>
+                <h2>Spese</h2>
+                <span>Carica costi, ricevute e documenti utili alla dichiarazione</span>
+              </div>
+              <button class="secondary" type="button" id="clearExpenses">Svuota spese</button>
+            </div>
+            <div class="expense-layout">
+              <form class="expense-form" id="expenseForm">
+                <div class="form-grid">
+                  <label>Data <input id="expenseDate" type="date" required></label>
+                  <label>Fornitore <input id="expenseVendor" placeholder="Es. Agenzia Entrate, software, medico" required></label>
+                  <label>Categoria
+                    <select id="expenseCategory">
+                      <option>Software e strumenti</option>
+                      <option>Contributi INPS</option>
+                      <option>Formazione</option>
+                      <option>Sanitarie 730</option>
+                      <option>Casa e affitto</option>
+                      <option>Assicurazioni</option>
+                      <option>Trasporti</option>
+                      <option>Altro</option>
+                    </select>
+                  </label>
+                  <label>Importo <input id="expenseAmount" type="number" min="0" step="0.01" required></label>
+                  <label>Uso
+                    <select id="expenseUse">
+                      <option value="business">Partita IVA</option>
+                      <option value="personal-tax">Dichiarazione personale / 730</option>
+                      <option value="mixed">Misto</option>
+                    </select>
+                  </label>
+                  <label>Documento <input id="expenseFile" type="file"></label>
+                </div>
+                <label>Note <textarea id="expenseNotes" rows="2" placeholder="Aggiungi dettagli utili per il commercialista"></textarea></label>
+                <button class="primary" type="submit">Aggiungi spesa</button>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Data</th>
+                      <th>Fornitore</th>
+                      <th>Categoria</th>
+                      <th>Uso</th>
+                      <th>Importo</th>
+                      <th>Documento</th>
+                    </tr>
+                  </thead>
+                  <tbody id="expenseTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="reports">
+          <section class="panel full">
+            <div class="panel-head row">
+              <div>
+                <h2>Report</h2>
+                <span>Riepilogo economico, fiscale e documentale</span>
+              </div>
+              <button class="secondary" type="button" id="exportReport">Scarica report</button>
+            </div>
+            <div class="report-grid" id="reportCards"></div>
+            <div class="content-grid report-content">
+              <section>
+                <h2>Spese per categoria</h2>
+                <div class="report-list" id="categoryReport"></div>
+              </section>
+              <section>
+                <h2>Checklist documenti</h2>
+                <div class="report-list" id="documentChecklist"></div>
+              </section>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="declaration">
+          <section class="panel full">
+            <div class="panel-head">
+              <h2>Dichiarazione guidata</h2>
+              <span>Preparazione dati per commercialista, 730 o Redditi PF</span>
+            </div>
+            <div class="guide-grid">
+              <article>
+                <strong>1. Profilo fiscale</strong>
+                <span>Compila regime, ATECO, previdenza e aliquote nella pagina Profilo.</span>
+              </article>
+              <article>
+                <strong>2. Fatture</strong>
+                <span>Controlla incassato, fatture aperte, bollo e rivalsa INPS.</span>
+              </article>
+              <article>
+                <strong>3. Spese</strong>
+                <span>Carica ricevute e classifica se sono da partita IVA o dichiarazione personale.</span>
+              </article>
+              <article>
+                <strong>4. Report finale</strong>
+                <span>Scarica il riepilogo e invialo al commercialista con i documenti.</span>
+              </article>
+            </div>
+            <div class="declaration-summary" id="declarationSummary"></div>
+            <p class="note">Nota: per partita IVA spesso serve Redditi PF, non solo 730. La guida qui prepara i dati, ma non invia dichiarazioni ufficiali.</p>
+          </section>
+        </section>
+
+        <section class="view" id="notifications">
+          <section class="panel full">
+            <div class="panel-head row">
+              <div>
+                <h2>Comunicazioni</h2>
+                <span>Promemoria fiscali, messaggi e richieste documenti</span>
+              </div>
+              <button class="secondary" type="button" id="markAllRead">Segna tutte lette</button>
+            </div>
+            <div class="notice-composer">
+              <div class="form-grid">
+                <label>Tipo
+                  <select id="noticeType">
+                    <option>Scadenza fiscale</option>
+                    <option>Agenzia Entrate</option>
+                    <option>Commercialista</option>
+                    <option>Documento richiesto</option>
+                  </select>
+                </label>
+                <label>Data <input id="noticeDate" type="date"></label>
+              </div>
+              <label>Oggetto <input id="noticeTitle" placeholder="Es. F24 in scadenza"></label>
+              <label>Messaggio <textarea id="noticeBody" rows="2" placeholder="Dettagli della comunicazione"></textarea></label>
+              <button class="primary" type="button" id="addNotice">Aggiungi comunicazione</button>
+            </div>
+            <div class="notice-list" id="noticeList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="invoices">
+          <section class="panel full">
+            <div class="panel-head row">
+              <div>
+                <h2>Fatture</h2>
+                <span>Emissione, stato incasso e riepilogo</span>
+              </div>
+              <div class="dialog-actions">
+                <button class="secondary" type="button" id="clearInvoices">Svuota esempi</button>
+                <button class="primary" type="button" id="addInvoiceInline">Aggiungi</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Numero</th>
+                    <th>Cliente</th>
+                    <th>Data</th>
+                    <th>Importo</th>
+                    <th>Stato</th>
+                    <th>Azioni</th>
+                  </tr>
+                </thead>
+                <tbody id="invoiceTable"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="clients">
+          <section class="panel full">
+            <div class="panel-head">
+              <h2>Clienti</h2>
+              <span>Anagrafiche e fatturato</span>
+            </div>
+            <div class="cards" id="clientCards"></div>
+          </section>
+        </section>
+
+        <section class="view" id="taxes">
+          <section class="panel full tax-panel">
+            <div class="panel-head">
+              <h2>Simulatore tasse</h2>
+              <span>Stima indicativa per regime forfettario</span>
+            </div>
+            <div class="calculator">
+              <label>
+                Ricavi da fatture incassate
+                <input id="taxRevenue" type="number" min="0" step="500" value="0" readonly>
+              </label>
+              <label>
+                Coefficiente redditivita (%)
+                <input id="profitability" type="number" min="1" max="100" step="1" value="67">
+              </label>
+              <label>
+                Imposta sostitutiva (%)
+                <input id="taxRate" type="number" min="5" max="15" step="1" value="15">
+              </label>
+              <label>
+                Aliquota INPS indicativa (%)
+                <input id="inpsRate" type="number" min="0" max="35" step="0.1" value="26.07">
+              </label>
+            </div>
+            <div class="tax-results">
+              <div><span>Metodo calcolo</span><strong id="taxMethod">-</strong></div>
+              <div><span>Spese dedotte</span><strong id="deductedExpenses">€0</strong></div>
+              <div><span>Reddito imponibile</span><strong id="taxableIncome">€0</strong></div>
+              <div><span>Imposta stimata</span><strong id="incomeTax">€0</strong></div>
+              <div><span>Contributi stimati</span><strong id="inpsTax">€0</strong></div>
+              <div><span>Totale stimato</span><strong id="taxTotal">€0</strong></div>
+            </div>
+            <p class="note">Questi valori sono una simulazione orientativa e non sostituiscono il calcolo di un professionista.</p>
+          </section>
+        </section>
+
+        <section class="view" id="documents">
+          <section class="panel full">
+            <div class="panel-head">
+              <h2>Documenti</h2>
+              <span>Archivio fiscale ordinato per pratica</span>
+            </div>
+            <div class="documents">
+              <article><strong>Dichiarazione redditi 2025</strong><span>In revisione</span></article>
+              <article><strong>Quietanze F24</strong><span>4 file caricati</span></article>
+              <article><strong>Contratti clienti</strong><span>2 file mancanti</span></article>
+              <article><strong>Certificazioni uniche</strong><span>Completo</span></article>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" id="profile">
+          <section class="panel full">
+            <div class="panel-head">
+              <h2>Profilo azienda</h2>
+              <span>Dati usati in fattura e nel simulatore fiscale</span>
+            </div>
+            <div class="profile-grid">
+              <label>Nome / Ragione sociale <input id="profileName"></label>
+              <label>Partita IVA <input id="profileVat"></label>
+              <label>Indirizzo <input id="profileAddress"></label>
+              <label>Regime fiscale
+                <select id="profileRegime">
+                  <option>Regime forfettario</option>
+                  <option>Regime ordinario</option>
+                  <option>Regime semplificato</option>
+                </select>
+              </label>
+              <label>Codice ATECO <input id="profileAteco"></label>
+              <label>IBAN / pagamento <input id="profilePayment"></label>
+              <label>Coefficiente redditivita (%) <input id="profileProfitability" type="number" min="1" max="100" step="1"></label>
+              <label>Imposta sostitutiva (%) <input id="profileTaxRate" type="number" min="5" max="15" step="1"></label>
+              <label>Aliquota INPS indicativa (%) <input id="profileInpsRate" type="number" min="0" max="35" step="0.1"></label>
+              <label>Rivalsa INPS fattura (%) <input id="profileInpsCharge" type="number" min="0" max="4" step="1"></label>
+            </div>
+            <div class="profile-actions">
+              <button class="primary" id="saveProfile" type="button">Salva profilo</button>
+              <button class="secondary" id="loadDemoData" type="button">Ricarica dati demo</button>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="invoiceDialog">
+      <form method="dialog" class="dialog-form">
+        <div class="panel-head row">
+          <div>
+            <h2>Nuova fattura</h2>
+            <span>Compila i dati principali del documento</span>
+          </div>
+          <button class="icon-close" id="closeInvoiceDialog" type="button" aria-label="Chiudi">x</button>
+        </div>
+        <div class="form-grid">
+          <label>Cliente <input id="clientName" value="Studio Milano"></label>
+          <label>Partita IVA / CF <input id="clientVat" value="IT01234560987"></label>
+          <label>Data fattura <input id="invoiceDate" type="date"></label>
+          <label>Scadenza pagamento <input id="dueDate" type="date"></label>
+        </div>
+        <label>Indirizzo cliente <input id="clientAddress" value="Via Roma 12, 20121 Milano"></label>
+        <label>Descrizione prestazione <textarea id="invoiceDescription" rows="3">Consulenza software e sviluppo applicazione web</textarea></label>
+        <div class="form-grid">
+          <label>Quantita <input id="invoiceQty" type="number" min="1" step="1" value="1"></label>
+          <label>Prezzo unitario <input id="invoiceAmount" type="number" min="1" step="50" value="1200"></label>
+          <label>Rivalsa INPS (%) <input id="inpsCharge" type="number" min="0" step="1" value="4"></label>
+          <label>Bollo <input id="stampDuty" type="number" min="0" step="2" value="2"></label>
+        </div>
+        <label>Metodo pagamento <input id="paymentMethod" value="Bonifico bancario - IBAN IT60X0542811101000000123456"></label>
+        <label>Note <textarea id="invoiceNotes" rows="2">Operazione in franchigia da IVA ai sensi del regime forfettario.</textarea></label>
+        <menu>
+          <button value="cancel" class="secondary" type="button" id="cancelInvoice">Annulla</button>
+          <button id="saveInvoice" value="default" class="primary">Crea fattura</button>
+        </menu>
+      </form>
+    </dialog>
+
+    <dialog id="previewDialog">
+      <div class="preview-shell">
+        <div class="panel-head row">
+          <div>
+            <h2>Anteprima fattura</h2>
+            <span>Documento pronto per stampa o salvataggio HTML</span>
+          </div>
+          <div class="dialog-actions">
+            <button class="secondary" id="downloadInvoice" type="button">Scarica</button>
+            <button class="primary" id="printInvoice" type="button">Stampa</button>
+            <button class="secondary" id="closePreview" type="button">Chiudi</button>
+          </div>
+        </div>
+        <div id="invoicePreview" class="invoice-preview"></div>
+      </div>
+    </dialog>
+
+    <script src="app-final.js"></script>
   </body>
 </html>
